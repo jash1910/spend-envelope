@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spend-envelope"
+version = "0.1.0"
+description = "A spend envelope for AI agents: dry run, human approval bound to exact IDs and amounts, idempotent commit."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Jashvitha", email = "jashvitha1917@gmail.com" }]
+keywords = ["mcp", "fastmcp", "stripe", "agents", "safety", "idempotency", "human-in-the-loop"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = [
+  "fastmcp>=2.0",
+  "stripe>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+spend-envelope = "spend_envelope.cli:main"
+spend-envelope-server = "spend_envelope.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spend_envelope"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

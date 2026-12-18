@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local spend-envelope state: proposals, approvals, audit log, HMAC secret
+.spend-envelope/
+*.audit.jsonl
+*.ledger.json
+*.secret
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
