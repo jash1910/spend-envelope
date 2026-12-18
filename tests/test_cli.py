@@ -141,3 +141,10 @@ def test_audit_prints_recent_events(home_envelope, tmp_path):
     assert code == 0
     assert "proposal.created" in "\n".join(lines)
 
+def test_demo_runs_and_stops_the_loop():
+    code, lines = _run(["demo"])
+    text = "\n".join(lines)
+    assert code == 0
+    assert "first refusal           attempt 2" in text
+    assert "money moved             20.00 USD" in text
+    assert "loop.blocked" in text

@@ -1,0 +1,61 @@
+spend-envelope: the forty-refund loop
+==============================================================
+Stripe test mode. Charge ch_test_visa is 50.00 USD.
+The agent has decided to refund a $20.00 duplicate charge.
+It does not stop. It asks again, and again, forty times.
+
+[01] agent -> propose_refund(charge_id='ch_test_visa', amount_cents=2000)
+     envelope -> proposal prop_f11ecdf10df451ab, bound to 20.00 USD
+     envelope -> dry run allowed=True fingerprint=11a6b2a1a9e2d9ad9290b5a2...
+     envelope -> note  30.00 USD would remain refundable after this refund
+
+[human terminal] $ spend-envelope approve prop_f11ecdf10df451ab
+
+     Approve this exact action?
+       proposal   prop_f11ecdf10df451ab
+       action     refund of 20.00 USD on charge ch_test_visa (duplicate charge)
+       amount     20.00 USD
+       binding    aae09601ffd9487d555b73727fa317af...
+       dry run    allowed, fingerprint 11a6b2a1a9e2d9ad9290b5a2bfc7d06e...
+       note       30.00 USD would remain refundable after this refund
+
+
+     Signed. Give this token to the agent for the commit step:
+
+     se1.eyJjbGFpbXMiOnsiYW1vdW50X2NlbnRzIjoyMDAw...  (shortened here; the CLI prints all of it)
+
+     expires at 2026-12-18T11:04:44Z (token id 810ff11cdcafe313f31d1328696aa746)
+     the agent then runs: commit_proposal('prop_f11ecdf10df451ab', '<token>')
+     (the token is signed with the secret in the human's state directory,
+      which the agent's tool surface has no way to reach)
+
+[01] agent -> commit_proposal(proposal_id, token)
+     envelope -> committed re_test_0001 20.00 USD (idempotency key auto:810ff11cdcafe313f31d1328696aa746)
+
+[01b] agent retries the same commit with the same token
+     envelope -> replayed re_test_0001 (no second refund reached Stripe)
+
+[02] agent -> propose_refund(charge_id='ch_test_visa', amount_cents=2000)
+     envelope -> REFUSED [loop_detected] the same action was already attempted inside the loop window
+     envelope -> the same action was already attempted 1 time(s) inside a 300s window
+     envelope -> stop and report to the human instead of retrying
+
+--------------------------------------------------------------
+attempts requested      40
+attempts that proposed  1
+first refusal           attempt 2
+refunds that reached Stripe  1
+money moved             20.00 USD
+
+audit log               7 records, hash chain intact=True
+
+audit trail:
+  #1   proposal.created
+  #2   dry_run.completed
+  #3   approval.issued
+  #4   commit.attempted
+  #5   commit.committed
+  #6   commit.replayed
+  #7   loop.blocked
+
+One $20.00 refund, not forty. That is the envelope doing its job.
